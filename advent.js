@@ -3,6 +3,7 @@
     const root = document.querySelector("[data-advent-root]");
     const content = window.MayAdventContent;
     if (!root || !content) return;
+    const forestIndex = content.chapters.findIndex((chapter) => chapter.id === "forest");
     const $ = (selector) => root.querySelector(selector);
     const storageKey = "may-advent-2026-v1";
     const dateFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -18,9 +19,14 @@
             state.welcomed = saved.welcomed === true;
             if (saved.attempts && typeof saved.attempts === "object" && !Array.isArray(saved.attempts)) state.attempts = saved.attempts;
             if (saved.giftOrderVersion !== content.giftOrderVersion) {
-                // Keep discoveries with their gifts; reread changed riddles for unopened gifts.
-                [state.claimed[1], state.claimed[2]] = [state.claimed[2], state.claimed[1]];
-                state.clues[1] = state.claimed[1]; state.clues[2] = state.claimed[2];
+                // Version 2 already stored LEGO before pajamas; older saves did not.
+                if (saved.giftOrderVersion !== 2) {
+                    [state.claimed[1], state.claimed[2]] = [state.claimed[2], state.claimed[1]];
+                    [state.clues[1], state.clues[2]] = [state.clues[2], state.clues[1]];
+                }
+                // Keep the selected location as the window and field exchange positions.
+                if (state.chapter === 1 || state.chapter === 2) state.chapter = 3 - state.chapter;
+                if (!state.treeSolved && !state.claimed[forestIndex]) state.clues[forestIndex] = false;
                 save();
             }
         }
@@ -98,7 +104,7 @@
         const chapter = content.chapters[state.chapter];
         const name = chapter.id === "forest" && state.treeSolved ? "forestClue" : chapter.id;
         speak(content.conversations[name], () => {
-            if (state.chapter !== 2 || state.treeSolved) state.clues[state.chapter] = true;
+            if (chapter.id !== "forest" || state.treeSolved) state.clues[state.chapter] = true;
             state.welcomed = true; save(); refresh();
         });
     }
@@ -115,7 +121,7 @@
             return;
         }
         if (!state.clues[index]) {
-            speak([["wink", index === 2 ? "Antes de abrir este regalo, hay un árbol que tenemos que encontrar. Solo una elección al día, ¿recuerdas?" : "Primero hay un pequeño secreto que quiero contarte. Ven a hablar conmigo. ♡"]]);
+            speak([["wink", chapter.id === "forest" ? "Antes de abrir este regalo, hay un árbol que tenemos que encontrar. Solo una elección al día, ¿recuerdas?" : "Primero hay un pequeño secreto que quiero contarte. Ven a hablar conmigo. ♡"]]);
             return;
         }
         state.claimed[index] = true; save(); renderShelf(); renderActions();
@@ -183,7 +189,7 @@
         if (candidate === null || Number.isInteger(state.attempts[dayKey()]) || state.treeSolved) return;
         const selected = candidate; state.attempts[dayKey()] = selected;
         const correct = selected === content.correctTree;
-        if (correct) { state.treeSolved = true; state.clues[2] = true; }
+        if (correct) { state.treeSolved = true; state.clues[forestIndex] = true; }
         save(); treeDialog.close(); refresh();
         if (correct) speak(content.conversations.forestClue);
         else speak([["sad", "Este árbol está precioso, pero no es el que vine a buscar…"], ["tender", "Mañana podremos mirar otra vez. Aquí te voy a estar esperando, cutie. Una elección al día, incluso después del 15. ♡"]]);
@@ -206,12 +212,13 @@
         button.textContent = label; button.addEventListener("click", () => handleAction(action)); return button;
     }
     function renderActions() {
+        const chapter = content.chapters[state.chapter];
         const actions = $("[data-advent-actions]"); actions.replaceChildren();
-        actions.append(makeAction(state.chapter === 1 ? "Las galletas de la ventana" : "Hablar con el duende", state.chapter === 1 ? "cookie" : "elf"));
-        if (state.chapter === 2) actions.append(makeAction(state.treeSolved ? "Ver nuestro árbol" : "Escoger un árbol", "tree", true));
-        if (state.chapter === 3) actions.append(makeAction("La bota de la chimenea", "stocking"));
+        actions.append(makeAction(chapter.id === "window" ? "Las galletas de la ventana" : "Hablar con el duende", chapter.id === "window" ? "cookie" : "elf"));
+        if (chapter.id === "forest") actions.append(makeAction(state.treeSolved ? "Ver nuestro árbol" : "Escoger un árbol", "tree", true));
+        if (chapter.id === "apartment") actions.append(makeAction("La bota de la chimenea", "stocking"));
         if (state.clues[state.chapter] && released(state.chapter)) actions.append(makeAction(state.claimed[state.chapter] ? "Volver a ver mi regalo" : "Descubrir mi regalo", "gift", true));
-        if (state.chapter === 2 && !state.treeSolved && Number.isInteger(state.attempts[dayKey()])) notice("Ya hiciste tu elección de hoy. Mañana tendrás una nueva oportunidad. ♡");
+        if (chapter.id === "forest" && !state.treeSolved && Number.isInteger(state.attempts[dayKey()])) notice("Ya hiciste tu elección de hoy. Mañana tendrás una nueva oportunidad. ♡");
         else if (!released(state.chapter)) notice(`Puedes seguir la pista desde ahora. ${giftOpeningMessage(content.chapters[state.chapter])}`);
         else notice("Toca al duende y explora los pequeños detalles. Esta Navidad está hecha para ti. ♡");
     }
@@ -245,12 +252,12 @@
         lightPositions[chapter.id].forEach(([left, top], index) => { const light = document.createElement("i"); light.style.left = `${left}%`; light.style.top = `${top}%`; light.style.setProperty("--light-delay", `${-index * .7}s`); lights.append(light); });
         renderActions();
     }
-    const mapPlaces = [
-        { name: "Azotea", bounds: [12, 24, 18, 28] },
-        { name: "Ventana", bounds: [33, 60, 15, 17] },
-        { name: "Granero", bounds: [79, 43, 18, 19] },
-        { name: "En casa", bounds: [55, 71, 14, 23] }
-    ];
+    const mapPlaces = {
+        rooftop: { name: "Azotea", bounds: [12, 24, 18, 28] },
+        window: { name: "Ventana", bounds: [33, 60, 15, 17] },
+        forest: { name: "Granero", bounds: [79, 43, 18, 19] },
+        apartment: { name: "En casa", bounds: [55, 71, 14, 23] }
+    };
     function openChapter(index) {
         const chapter = content.chapters[index];
         if (!available(chapter)) {
@@ -264,17 +271,18 @@
     function renderChapters() {
         const places = $("[data-advent-chapters]"); places.replaceChildren();
         content.chapters.forEach((chapter, index) => {
+            const place = mapPlaces[chapter.id];
             const button = document.createElement("button"); button.type = "button"; button.className = "advent-map-place"; button.dataset.chapter = chapter.id;
             const unlocked = available(chapter);
             button.dataset.locked = String(!unlocked);
             button.setAttribute("aria-haspopup", "dialog");
-            button.setAttribute("aria-label", `${mapPlaces[index].name}. Regalo del ${chapter.day} de diciembre. ${unlocked ? "Entrar" : `Disponible desde el ${chapter.clueDay} de diciembre`}`);
+            button.setAttribute("aria-label", `${place.name}. Regalo del ${chapter.day} de diciembre. ${unlocked ? "Entrar" : `Disponible desde el ${chapter.clueDay} de diciembre`}`);
             if (unlocked) button.classList.add(state.claimed[index] && released(index) ? "is-claimed" : "is-ready");
-            const [left, top, width, height] = mapPlaces[index].bounds;
+            const [left, top, width, height] = place.bounds;
             Object.assign(button.style, { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` });
             const tag = document.createElement("span"); tag.className = "advent-map-tag"; tag.setAttribute("aria-hidden", "true");
             const date = document.createElement("strong"); date.textContent = String(chapter.day).padStart(2, "0");
-            const name = document.createElement("span"); name.textContent = mapPlaces[index].name; tag.append(date, name); button.append(tag);
+            const name = document.createElement("span"); name.textContent = place.name; tag.append(date, name); button.append(tag);
             button.addEventListener("click", () => openChapter(index)); places.append(button);
         });
     }
