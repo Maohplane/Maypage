@@ -26,7 +26,11 @@
     }
     function dateFor(day) { return `2026-12-${String(day).padStart(2, "0")}`; }
     function available(chapter) { return chapter.clueDay === null || dayKey() >= dateFor(chapter.clueDay); }
-    function released(index) { return dayKey() >= dateFor(content.chapters[index].day); }
+    // A gift's date must finish in Mexico City before its contents are revealed.
+    function released(index) { return dayKey() > dateFor(content.chapters[index].day); }
+    function giftOpeningMessage(chapter) {
+        return `Este regalo se abre al terminar el ${chapter.day} de diciembre (00:00 del ${chapter.day + 1}, hora de Ciudad de México).`;
+    }
     function setFace(face) {
         const index = faces[face] ?? 0;
         const portrait = $("[data-elf-portrait]");
@@ -100,7 +104,7 @@
     function revealGift(index) {
         const chapter = content.chapters[index];
         if (!released(index)) {
-            speak([["thinking", `Este regalo se abre el ${chapter.day} de diciembre. La pista ya puede acompañarte mientras llega ese día. ♡`]]);
+            speak([["thinking", `${giftOpeningMessage(chapter)} La pista ya puede acompañarte mientras llega ese momento. ♡`]]);
             return;
         }
         if (!state.clues[index]) {
@@ -132,7 +136,10 @@
     }
     function showStocking() {
         if (dayKey() < dateFor(25)) { speak([["tender", "Esta bota guarda algo para el 25 de diciembre. Hasta entonces, su carta se queda calentita junto a la chimenea. ♡"]]); return; }
-        if (!content.finalLetter) { speak([["tender", "Tu carta todavía está de camino a esta chimenea. Tu regalo de Navidad ya puede abrirse. ♡"]]); return; }
+        if (!content.finalLetter) {
+            const giftStatus = released(3) ? "Tu regalo de Navidad ya puede abrirse." : giftOpeningMessage(content.chapters[3]);
+            speak([["tender", `Tu carta todavía está de camino a esta chimenea. ${giftStatus} ♡`]]); return;
+        }
         const copy = $("[data-advent-letter-copy]"); copy.replaceChildren();
         for (const paragraph of content.finalLetter.split(/\n\s*\n/)) { const p = document.createElement("p"); p.textContent = paragraph; copy.append(p); }
         letterDialog.showModal();
@@ -198,7 +205,7 @@
         if (state.chapter === 3) actions.append(makeAction("La bota de la chimenea", "stocking"));
         if (state.clues[state.chapter] && released(state.chapter)) actions.append(makeAction(state.claimed[state.chapter] ? "Volver a ver mi regalo" : "Descubrir mi regalo", "gift", true));
         if (state.chapter === 2 && !state.treeSolved && Number.isInteger(state.attempts[dayKey()])) notice("Ya hiciste tu elección de hoy. Mañana tendrás una nueva oportunidad. ♡");
-        else if (!released(state.chapter)) notice(`Puedes seguir la pista desde ahora. Este regalo se abre el ${content.chapters[state.chapter].day} de diciembre.`);
+        else if (!released(state.chapter)) notice(`Puedes seguir la pista desde ahora. ${giftOpeningMessage(content.chapters[state.chapter])}`);
         else notice("Toca al duende y explora los pequeños detalles. Esta Navidad está hecha para ti. ♡");
     }
     const hotspotData = {
