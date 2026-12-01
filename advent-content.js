@@ -60,15 +60,17 @@ window.MayAdventContent = {
             ["excited", "Con este primer regalo empieza tu Navidad. ♡"]
         ],
         window: [
+            ["excited", "¡Ya casi es Navidad, ya casi, casi!"],
             ["hello", "Esto también te gusta mucho, ¿verdad? Como el anterior regalo…"],
             ["wink", "Pero te cuento que el siguiente ya no lo adivinarás, porque cuando todos duermen, este está."],
             ["thinking", "Con los ojos cerrados no es muy fácil poder mirar. Una vez que lo veas, recuerda su color, porque así vendrá esta Navidad."],
             ["tender", "Te manda un mensaje tu rati: te ama mucho y muy hardy, y espera que te esté gustando. ♡"]
         ],
         forest: [
-            ["excited", "¡Ya casi es Navidad, ya casi, casi! Y el árbol me tendré que llevar."],
-            ["thinking", "Me tendrás que ayudar y escoger el que más represente esta Navidad."],
-            ["wink", "Una elección al día, cutie. Mira con calma… Busca el color de nuestra noche entre las ramas y también en lo que llevan arriba."]
+            ["excited", "Mi árbol ya me tengo que llevar…"],
+            ["thinking", "Si me ayudas a escoger, una pista obtendrás."],
+            ["wink", "Solo uno podrás elegir en el día, si es que quieres adivinar. ♡"],
+            ["thinking", "Mira con calma… Busca el color de nuestra noche entre las ramas y también en lo que llevan arriba."]
         ],
         forestClue: [
             ["excited", "¡Este es! Este árbol sí viene con nosotros. Ahora escucha bien…"],
