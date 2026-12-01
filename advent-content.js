@@ -1,6 +1,7 @@
 // Christmas 2026 content. Dates use the shared Mexico City calendar.
 window.MayAdventContent = {
     year: 2026,
+    giftOrderVersion: 2,
     correctTree: 15,
     // Positions refer to the illustrated field. Similar trees deliberately
     // differ in foliage, decorations, or the color of their top star.
@@ -45,11 +46,12 @@ window.MayAdventContent = {
     // The final letter will be supplied by Miguel; do not invent its contents.
     finalLetter: null,
     // The first clue is available now; each next clue starts on the previous gift's date.
+    // Gift artwork stays in its atlas order: gummies, pajamas, flowers, Boston.
     chapters: [
-        { id: "rooftop", name: "Las azoteas", day: 1, clueDay: null, description: "Una ciudad llena de pequeños secretos.", gift: "Gomitas de chile", scene: [0, 0] },
-        { id: "window", name: "La ventana", day: 8, clueDay: 1, description: "Hay algo en esa ventana que me resulta familiar…", gift: "Pijama de Comegalletas", scene: [100, 0] },
-        { id: "forest", name: "El campo de árboles", day: 15, clueDay: 8, description: "Entre tantos árboles, uno está esperando que lo encuentres.", gift: "LEGO · Ramo de Flores Fantasía en Rosa", scene: [0, 100] },
-        { id: "apartment", name: "Nuestra Navidad", day: 25, clueDay: 15, description: "Después de tanto camino, llegamos a casa.", gift: "Birkenstock Boston azules", scene: [100, 100] }
+        { id: "rooftop", name: "Las azoteas", day: 1, clueDay: null, description: "Una ciudad llena de pequeños secretos.", gift: "Gomitas de chile", giftArt: 0, scene: [0, 0] },
+        { id: "window", name: "La ventana", day: 8, clueDay: 1, description: "Hay algo en esa ventana que me resulta familiar…", gift: "LEGO · Ramo de Flores Fantasía en Rosa", giftArt: 2, scene: [100, 0] },
+        { id: "forest", name: "El campo de árboles", day: 15, clueDay: 8, description: "Entre tantos árboles, uno está esperando que lo encuentres.", gift: "Pijama de Comegalletas", giftArt: 1, scene: [0, 100] },
+        { id: "apartment", name: "Nuestra Navidad", day: 25, clueDay: 15, description: "Después de tanto camino, llegamos a casa.", gift: "Birkenstock Boston azules", giftArt: 3, scene: [100, 100] }
     ],
     conversations: {
         rooftop: [
@@ -58,20 +60,21 @@ window.MayAdventContent = {
             ["excited", "Con este primer regalo empieza tu Navidad. ♡"]
         ],
         window: [
-            ["hello", "Esto también te gusta mucho, ¿verdad? Como el anterior regalo…"],
-            ["wink", "Pero te cuento que el siguiente ya no lo adivinarás, porque cuando todos duermen, este está."],
-            ["thinking", "Con los ojos cerrados no es muy fácil poder mirar. Una vez que lo veas, recuerda su color, porque así vendrá esta Navidad."],
+            ["hello", "Entre las galletas de esta ventana se esconde una pista para nuestro siguiente regalo…"],
+            ["thinking", "Muy difícil de pensar no lo es, porque cada mes puede llegar."],
+            ["wink", "Muy chistoso mi parecer: en este lugar podrían estar, si es que invierno no lo fuese."],
             ["tender", "Te manda un mensaje tu rati: te ama mucho y muy hardy, y espera que te esté gustando. ♡"]
         ],
         forest: [
             ["excited", "¡Ya casi es Navidad, ya casi, casi! Y el árbol me tendré que llevar."],
             ["thinking", "Me tendrás que ayudar y escoger el que más represente esta Navidad."],
-            ["wink", "Una elección al día, cutie. Mira con calma… Recuerda lo que descubriste en la ventana y fíjate también en lo que llevan arriba."]
+            ["wink", "Una elección al día, cutie. Mira con calma… Busca el color de nuestra noche entre las ramas y también en lo que llevan arriba."]
         ],
         forestClue: [
             ["excited", "¡Este es! Este árbol sí viene con nosotros. Ahora escucha bien…"],
-            ["thinking", "Muy difícil de pensar no lo es, porque cada mes puede llegar."],
-            ["wink", "Muy chistoso mi parecer: en este lugar podrían estar, si es que invierno no lo fuese."]
+            ["hello", "Esto también te gusta mucho, ¿verdad? Como el anterior regalo…"],
+            ["wink", "Pero te cuento que el siguiente ya no lo adivinarás, porque cuando todos duermen, este está."],
+            ["thinking", "Con los ojos cerrados no es muy fácil poder mirar. Una vez que lo veas, recuerda su color, porque así vendrá esta Navidad."]
         ],
         apartment: [
             ["tender", "Ya solo unos días y Navidad… Pero para este, pista no habrá."],
