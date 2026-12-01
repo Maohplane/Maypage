@@ -8,7 +8,7 @@
     const dateFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit" });
     const faces = { hello: 0, wink: 1, thinking: 2, surprised: 3, sad: 4, excited: 5, tender: 6, talking: 7 };
     const faceDescriptions = { hello: "El duende sonríe", wink: "El duende guiña un ojo", thinking: "El duende está pensando", surprised: "El duende está sorprendido", sad: "El duende te anima a volver a intentarlo", excited: "El duende está emocionado", tender: "El duende sonríe con cariño", talking: "El duende está hablando" };
-    let state = { chapter: 0, clues: [false, false, false, false], claimed: [false, false, false, false], treeSolved: false, attempts: {}, welcomed: false };
+    let state = { chapter: 0, clues: [false, false, false, false], claimed: [false, false, false, false], treeSolved: false, attempts: {}, welcomed: false, giftOrderVersion: content.giftOrderVersion };
     try {
         const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
         if (saved && typeof saved === "object") {
@@ -17,6 +17,12 @@
             state.treeSolved = saved.treeSolved === true;
             state.welcomed = saved.welcomed === true;
             if (saved.attempts && typeof saved.attempts === "object" && !Array.isArray(saved.attempts)) state.attempts = saved.attempts;
+            if (saved.giftOrderVersion !== content.giftOrderVersion) {
+                // Keep discoveries with their gifts; reread changed riddles for unopened gifts.
+                [state.claimed[1], state.claimed[2]] = [state.claimed[2], state.claimed[1]];
+                state.clues[1] = state.claimed[1]; state.clues[2] = state.claimed[2];
+                save();
+            }
         }
     } catch { /* The adventure also works when storage is blocked. */ }
     function save() { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {} }
@@ -98,8 +104,9 @@
     }
     function notice(text) { $("[data-advent-notice]").textContent = text; }
     function giftPosition(element, index) {
-        element.style.setProperty("--gift-x", index % 2 ? "100%" : "0%");
-        element.style.setProperty("--gift-y", index >= 2 ? "100%" : "0%");
+        const artIndex = content.chapters[index].giftArt;
+        element.style.setProperty("--gift-x", artIndex % 2 ? "100%" : "0%");
+        element.style.setProperty("--gift-y", artIndex >= 2 ? "100%" : "0%");
     }
     function revealGift(index) {
         const chapter = content.chapters[index];
