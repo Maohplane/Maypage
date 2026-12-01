@@ -267,6 +267,7 @@
         state.chapter = index; save(); renderChapters(); renderScene();
         if (!locationDialog.open) locationDialog.showModal();
         root.dispatchEvent(new Event("advent:scene"));
+        if (chapter.id === "forest") talk();
     }
     function renderChapters() {
         const places = $("[data-advent-chapters]"); places.replaceChildren();
