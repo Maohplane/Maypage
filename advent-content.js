@@ -45,12 +45,12 @@ window.MayAdventContent = {
     ],
     // The final letter will be supplied by Miguel; do not invent its contents.
     finalLetter: null,
-    // The first clue is available now; each next clue starts on the previous gift's date.
+    // Clue dates are independent of delivery dates; the first is available before December.
     // Gift artwork stays in its atlas order: gummies, pajamas, flowers, Boston.
     chapters: [
         { id: "rooftop", name: "Las azoteas", day: 1, clueDay: null, description: "Una ciudad llena de pequeños secretos.", gift: "Gomitas de chile", giftArt: 0, scene: [0, 0] },
         { id: "forest", name: "El campo de árboles", day: 8, clueDay: 1, description: "Entre tantos árboles, uno está esperando que lo encuentres.", gift: "LEGO · Ramo de Flores Fantasía en Rosa", giftArt: 2, scene: [0, 100] },
-        { id: "window", name: "La ventana", day: 15, clueDay: 8, description: "Hay algo en esa ventana que me resulta familiar…", gift: "Pijama de Comegalletas", giftArt: 1, scene: [100, 0] },
+        { id: "window", name: "La ventana", day: 14, clueDay: 8, description: "Hay algo en esa ventana que me resulta familiar…", gift: "Pijama de Comegalletas", giftArt: 1, scene: [100, 0] },
         { id: "apartment", name: "Nuestra Navidad", day: 25, clueDay: 15, description: "Después de tanto camino, llegamos a casa.", gift: "Birkenstock Boston azules", giftArt: 3, scene: [100, 100] }
     ],
     conversations: {
@@ -60,7 +60,9 @@ window.MayAdventContent = {
             ["excited", "Con este primer regalo empieza tu Navidad. ♡"]
         ],
         window: [
-            ["excited", "¡Ya casi es Navidad, ya casi, casi!"],
+            ["excited", "El siguiente regalo viene veloz; es por eso que una nueva pista tendrás."],
+            ["wink", "Come, come sin parar, que sueño te va a dar."],
+            ["tender", "Espero que ya sepas qué será, porque ya se acerca Navidad. ♡"],
             ["hello", "Esto también te gusta mucho, ¿verdad? Como el anterior regalo…"],
             ["wink", "Pero te cuento que el siguiente ya no lo adivinarás, porque cuando todos duermen, este está."],
             ["thinking", "Con los ojos cerrados no es muy fácil poder mirar. Una vez que lo veas, recuerda su color, porque así vendrá esta Navidad."],
