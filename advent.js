@@ -149,13 +149,11 @@
     }
     function showStocking() {
         if (dayKey() < dateFor(25)) { speak([["tender", "Esta bota guarda algo para el 25 de diciembre. Hasta entonces, su carta se queda calentita junto a la chimenea. ♡"]]); return; }
-        if (!content.finalLetter) {
-            const giftStatus = released(3) ? "Tu regalo de Navidad ya puede abrirse." : giftOpeningMessage(content.chapters[3]);
-            speak([["tender", `Tu carta todavía está de camino a esta chimenea. ${giftStatus} ♡`]]); return;
-        }
-        const copy = $("[data-advent-letter-copy]"); copy.replaceChildren();
-        for (const paragraph of content.finalLetter.split(/\n\s*\n/)) { const p = document.createElement("p"); p.textContent = paragraph; copy.append(p); }
+        const reader = $("[data-advent-letter-copy]");
+        const template = reader.querySelector("template");
+        if (template) template.replaceWith(template.content);
         letterDialog.showModal();
+        reader.scrollTop = 0;
     }
     $("[data-advent-letter-close]").addEventListener("click", () => letterDialog.close());
     let candidate = null;

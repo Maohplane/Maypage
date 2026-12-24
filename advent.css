@@ -70,7 +70,7 @@ body.advent-season-active .christmas-snow { display:none; }
 .advent-shelf-item small { margin-top:3px; color:#aebfa5; font-size:.875rem; }
 .advent-closed-gift { display:grid; width:100%; max-width:190px; aspect-ratio:656/600; place-items:center; color:#c9b17c; font:400 3.8rem var(--font-display); background:linear-gradient(90deg,transparent 47%,#c1a86b28 47% 53%,transparent 53%),linear-gradient(transparent 46%,#c1a86b28 46% 54%,transparent 54%); clip-path:polygon(12% 25%,88% 25%,88% 90%,12% 90%); background-color:#244535; }
 @keyframes advent-gift-appear { from { opacity:0; transform:translateY(12px) scale(.94); } to { opacity:1; transform:none; } }
-.advent-dialog, .advent-tree-dialog, .advent-gift-dialog, .advent-letter-dialog { --advent-paper:#f6ecd5; --advent-pine:#17392c; width:min(860px,calc(100% - 24px)); max-height:calc(100dvh - 36px); padding:0; overflow:auto; border:1px solid #d9bc8270; border-radius:24px; color:#244130; background:var(--advent-paper); box-shadow:0 25px 100px #00120ac0; }
+.advent-dialog, .advent-tree-dialog, .advent-gift-dialog { --advent-paper:#f6ecd5; --advent-pine:#17392c; width:min(860px,calc(100% - 24px)); max-height:calc(100dvh - 36px); padding:0; overflow:auto; border:1px solid #d9bc8270; border-radius:24px; color:#244130; background:var(--advent-paper); box-shadow:0 25px 100px #00120ac0; }
 .advent-dialog::backdrop, .advent-tree-dialog::backdrop, .advent-gift-dialog::backdrop, .advent-letter-dialog::backdrop { background:#061b15c9; backdrop-filter:blur(5px); }
 .advent-dialog[open] { display:grid; grid-template-columns:220px minmax(0,1fr); animation:advent-dialog-in .32s ease both; }
 .advent-dialog-close { position:absolute; z-index:3; top:12px; right:14px; display:grid; width:40px; height:40px; padding:0; border:1px solid #31523b30; border-radius:50%; place-items:center; color:#31523b; background:#fff5e6; font-size:1.5rem; cursor:pointer; }
@@ -112,10 +112,143 @@ body.advent-season-active .christmas-snow { display:none; }
 .advent-gift-dialog .advent-gift-art { margin:14px auto; animation:advent-gift-appear .7s ease both; }
 .advent-gift-dialog h2 { margin:8px 0 12px; font:400 2.2rem var(--font-display); }
 .advent-gift-dialog p:not(.eyebrow) { margin:0 0 24px; font-size:1rem; }
-.advent-letter-dialog { padding:45px; }
-.advent-letter-dialog .eyebrow { color:#7b5d32; }
-.advent-letter-dialog h2 { font:400 2.4rem var(--font-display); }
-.advent-letter-dialog p { color:#3c523e; font-size:1.1rem; line-height:1.8; }
+@font-face {
+    font-family: "Allura";
+    src: url("assets/advent/fonts/allura-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+.advent-letter-dialog {
+    --letter-ink: #342d29;
+    --letter-red: #813b40;
+    --letter-green: #385a49;
+    --letter-cream: #fcf4e3;
+    width: min(46rem, calc(100% - 1.25rem));
+    max-width: none;
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color-scheme: light;
+}
+.advent-letter-dialog[open] { display: flex; flex-direction: column; gap: .45rem; }
+.advent-letter-back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    flex-shrink: 0;
+    gap: .5rem;
+    min-height: 44px;
+    padding: .4rem .95rem;
+    border: 1px solid #c9b98b85;
+    border-radius: 2rem;
+    background: #17392f;
+    color: #fff3da;
+    font: 500 .9375rem/1.3 var(--font-body);
+    cursor: pointer;
+}
+.advent-letter-back:hover { background: #294e40; }
+.advent-letter-reader {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: #887b63 var(--letter-cream);
+    border-radius: 3px;
+    background: var(--letter-cream);
+    box-shadow: 0 16px 70px #120e0b75;
+}
+.advent-letter-reader:focus-visible { outline: 2px solid #d7b479; outline-offset: 2px; }
+.advent-letter-paper {
+    position: relative;
+    padding: clamp(1.6rem, 5vw, 3.2rem) clamp(1.25rem, 5.6vw, 4rem);
+    color: var(--letter-ink);
+    background: radial-gradient(ellipse at 4% 0, #e3c69d33, transparent 34rem),
+                linear-gradient(105deg, #fff9ed60, transparent 40%, #e8d4b226), var(--letter-cream);
+    font: 400 clamp(1.125rem, 1rem + .45vw, 1.25rem)/1.62 var(--font-display);
+    overflow-wrap: break-word;
+}
+.advent-letter-paper::before, .advent-letter-paper::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 5px;
+    background: repeating-linear-gradient(125deg, #9b5654 0 12px, #f3e7ce 12px 22px, #526c59 22px 34px, #f3e7ce 34px 44px);
+}
+.advent-letter-paper::before { top: 0; }
+.advent-letter-paper::after { bottom: 0; }
+.advent-letter-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .75rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid #a789625e;
+}
+.advent-letter-heading time {
+    display: block;
+    margin-bottom: .65rem;
+    color: var(--letter-green);
+    font: 600 clamp(.75rem, 1.5vw, .81rem)/1.5 var(--font-body);
+    letter-spacing: .075em;
+    text-transform: uppercase;
+}
+.advent-letter-heading h2, .advent-letter-paper .advent-letter-signature {
+    margin: 0;
+    color: var(--letter-red);
+    font: 400 clamp(2.25rem, 11.3vw, 4.25rem)/1.03 "Allura", Georgia, serif;
+}
+.advent-letter-postage {
+    position: relative;
+    width: clamp(3.75rem, 11vw, 5.9rem);
+    aspect-ratio: 4 / 5;
+    margin: 0 .25rem .25rem 0;
+}
+.advent-letter-stamp {
+    position: absolute;
+    inset: 0;
+    transform: rotate(7deg);
+    background: #d9c6a1;
+    mask: linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+          radial-gradient(circle at 4px 4px, transparent 2.5px, #000 3px) -4px -4px / 8px 8px;
+}
+.advent-letter-stamp::after {
+    content: "";
+    position: absolute;
+    inset: 7%;
+    border: 2px solid #52604c;
+    background: #375348 url("assets/advent/city-map.webp") 10.5% 19% / 405% auto no-repeat;
+}
+.advent-letter-postmark {
+    position: absolute;
+    left: -.75rem;
+    bottom: -.15rem;
+    display: grid;
+    width: 43%;
+    aspect-ratio: 1;
+    place-items: center;
+    transform: rotate(-12deg);
+    border: 3px double currentColor;
+    border-radius: 50%;
+    color: #654840;
+    background: #f9ebcd6b;
+    font: 700 clamp(.875rem, 2vw, 1.2rem)/1 Georgia, serif;
+}
+.advent-letter-paper p { margin: 1em 0 0; }
+.advent-letter-paper ol { margin: 1.1em 0; padding-inline-start: 1.55em; }
+.advent-letter-paper li { padding-inline-start: .28em; }
+.advent-letter-paper li + li { margin-top: .85em; }
+.advent-letter-paper li::marker { color: var(--letter-red); font-style: italic; font-weight: bold; }
+.advent-letter-signoff {
+    margin-top: 1.35em;
+    padding-top: .15em;
+    color: var(--letter-green);
+}
+.advent-letter-signoff::before { content: ""; display: block; width: 3.5rem; border-top: 1px solid #9b745d; }
+.advent-letter-paper .advent-letter-signature { margin: .12em 0 0; font-size: clamp(3rem, 7vw, 4rem); }
+.advent-letter-signoff p:last-child { margin-top: .3em; }
 .advent-preview { display:flex; margin-bottom:24px; padding:14px 18px; border:1px dashed #d5bb8370; border-radius:12px; gap:14px; flex-wrap:wrap; align-items:center; color:#e9d6ae; background:#294333; font-size:.9375rem; }
 .advent-preview label { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .advent-preview input { min-height:40px; padding:5px 9px; border:1px solid #d9bc8260; border-radius:7px; color:#233e2e; background:#f8edda; color-scheme:light; font-size:1rem; }
@@ -166,7 +299,6 @@ body.advent-season-active .christmas-snow { display:none; }
     .advent-tree-choice { padding:14px 15px; gap:12px; flex-wrap:wrap; }
     .advent-tree-choice .button { width:100%; }
     .advent-snow i:nth-child(even) { display:none; }
-    .advent-letter-dialog { padding:42px 24px 28px; }
 }
 @media(prefers-reduced-motion:reduce) {
     .advent-experience *, .advent-experience *::before, .advent-experience *::after { animation:none!important; transition:none!important; }

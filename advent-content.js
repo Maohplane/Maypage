@@ -43,8 +43,6 @@ window.MayAdventContent = {
         [68.6,86.4,"Pino esbelto verde con estrellas doradas"],
         [85.2,86.0,"Abeto verde con lazos crema y adornos alargados"]
     ],
-    // The final letter will be supplied by Miguel; do not invent its contents.
-    finalLetter: null,
     // Clue dates are independent of delivery dates; the first is available before December.
     // Gift artwork stays in its atlas order: gummies, pajamas, flowers, Boston.
     chapters: [
