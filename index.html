@@ -6,16 +6,16 @@
     <meta name="description" content="Una Navidad para May: contando los días para diciembre, con música, juegos y todos nuestros recuerdos.">
     <meta name="theme-color" content="#102e28">
     <title>Para May</title>
-    <link rel="icon" href="logo.jpg" type="image/jpeg">
+    <link rel="icon" href="assets/site-icon-64.png" type="image/png" sizes="64x64">
     <link rel="stylesheet" href="styles.css?v=20260804-1">
     <link rel="stylesheet" href="cosmic.css?v=20260804-3">
     <link rel="stylesheet" href="christmas.css?v=20261116-1">
     <link rel="stylesheet" href="advent-home.css?v=20261125-3">
-    <script src="script.js?v=20261116-1" defer></script>
-    <script src="experiences.js?v=20261116-1" defer></script>
+    <script src="script.js?v=20261225-1" defer></script>
+    <script src="advent-home.js?v=20261125-4" defer></script>
+    <script src="experiences.js?v=20261225-1" defer></script>
     <script src="christmas-playlist.js?v=20261125-1" defer></script>
     <script src="christmas.js?v=20261125-4" defer></script>
-    <script src="advent-home.js?v=20261125-4" defer></script>
 </head>
 <body class="entry-pending">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -122,7 +122,7 @@
 
             </div>
 
-            <section class="christmas-calendar-portal card-surface" data-calendar-portal hidden aria-labelledby="calendar-portal-title"><img src="assets/advent/city-preview.webp" width="960" height="640" alt="Una ciudad navideña ilustrada de noche" loading="lazy"><div><p class="eyebrow">Los secretos ya te están esperando</p><h1 id="calendar-portal-title">Nuestra pequeña <em>Navidad.</em></h1><p>Una ciudad para explorar y cuatro sorpresas para ti, May.</p><a class="button button-primary" href="advent.html">Entrar a nuestra Navidad</a></div></section>
+            <section class="christmas-calendar-portal card-surface" data-calendar-portal hidden aria-labelledby="calendar-portal-title"><img src="assets/advent/city-preview.webp" width="960" height="640" alt="Una ciudad navideña ilustrada de noche" loading="lazy" fetchpriority="high" decoding="async"><div><p class="eyebrow">Los secretos ya te están esperando</p><h1 id="calendar-portal-title">Nuestra pequeña <em>Navidad.</em></h1><p>Una ciudad para explorar y cuatro sorpresas para ti, May.</p><a class="button button-primary" href="advent.html">Entrar a nuestra Navidad</a></div></section>
 
             <section class="sky-message card-surface" aria-labelledby="sky-message-title">
                 <span class="sky-message-symbol" aria-hidden="true">✦</span>
@@ -430,7 +430,7 @@
                         <p class="letter-signature">Att. Tu rati, que te ama con toda el alma y mucho más.</p>
                     </div>
                 </div>
-                <audio id="birthday-soundtrack" src="assets/sounds/butterflies.mp3" preload="metadata" data-volume="0.18" loop></audio>
+                <audio id="birthday-soundtrack" src="assets/sounds/butterflies.mp3" preload="none" data-volume="0.18" loop></audio>
             </article>
         </section>
 
@@ -478,7 +478,7 @@
                 </div>
             </article>
 
-            <audio id="secret-audio" src="tqm.mp3" preload="metadata"></audio>
+            <audio id="secret-audio" src="tqm.mp3" preload="none"></audio>
         </section>
 
         <section class="page-section" id="carro" data-page hidden>
@@ -535,7 +535,7 @@
                 </div>
             </article>
 
-            <audio id="love-audio" src="amor.mp3" preload="metadata"></audio>
+            <audio id="love-audio" src="amor.mp3" preload="none"></audio>
         </section>
     </main>
 

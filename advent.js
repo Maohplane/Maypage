@@ -32,9 +32,15 @@
         }
     } catch { /* The adventure also works when storage is blocked. */ }
     function save() { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {} }
+    let calendarMinute, calendarDate;
     function dayKey() {
-        const parts = Object.fromEntries(dateFormatter.formatToParts(new Date()).map(({ type, value }) => [type, value]));
-        return `${parts.year}-${parts.month}-${parts.day}`;
+        const now = Date.now(), minute = Math.floor(now / 60000);
+        if (minute !== calendarMinute) {
+            const parts = Object.fromEntries(dateFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
+            calendarDate = `${parts.year}-${parts.month}-${parts.day}`;
+            calendarMinute = minute;
+        }
+        return calendarDate;
     }
     function dateFor(day) { return `2026-12-${String(day).padStart(2, "0")}`; }
     function available(chapter) { return chapter.clueDay === null || dayKey() >= dateFor(chapter.clueDay); }
@@ -56,6 +62,10 @@
     const giftDialog = $("[data-gift-dialog]");
     const letterDialog = $("[data-advent-letter]");
     const locationDialog = $("[data-location-dialog]");
+    const opening = $("[data-opening]");
+    const openingStage = $("[data-opening-stage]");
+    const cityImage = $(".advent-city-image");
+    const citySizes = cityImage.sizes;
     let conversation = [], conversationIndex = 0, finishConversation = null, typeTimer = 0, typed = "", fullText = "";
     // Every visit starts with the effects on; pausing applies to this visit.
     let motionEnabled = true;
@@ -114,7 +124,64 @@
         element.style.setProperty("--gift-x", artIndex % 2 ? "100%" : "0%");
         element.style.setProperty("--gift-y", artIndex >= 2 ? "100%" : "0%");
     }
-    function revealGift(index) {
+    let giftImage;
+    function prepareGiftImage() {
+        if (!giftImage) {
+            giftImage = new Image();
+            giftImage.decoding = "async";
+            giftImage.src = "assets/advent/gifts.webp";
+        }
+        return giftImage;
+    }
+    let pendingReveal = null;
+    function finishOpening() {
+        if (!opening.open || !pendingReveal) return;
+        const reveal = pendingReveal;
+        pendingReveal = null;
+        opening.close();
+        reveal();
+    }
+    function playOpening(kind, reveal) {
+        if (opening.open) return;
+        const isGift = kind === "gift";
+        const source = locationDialog.open
+            ? $(isGift ? '[data-action="gift"]' : '[data-action="stocking"]')
+            : document.activeElement;
+        const origin = source?.getBoundingClientRect();
+        opening.dataset.kind = kind;
+        $("#advent-opening-title").textContent = isGift ? "El regalo bajo el árbol" : "Una carta en la bota";
+        $("[data-opening-skip]").textContent = isGift ? "Ver mi regalo" : "Leer mi carta";
+        pendingReveal = reveal;
+        opening.showModal();
+        const stage = openingStage.getBoundingClientRect();
+        if (origin && origin.bottom > 0 && origin.top < window.innerHeight) {
+            openingStage.style.setProperty("--from-x", `${origin.left + origin.width / 2 - stage.left - stage.width / 2}px`);
+            openingStage.style.setProperty("--from-y", `${origin.top + origin.height / 2 - stage.top - stage.height / 2}px`);
+        } else {
+            openingStage.style.removeProperty("--from-x");
+            openingStage.style.removeProperty("--from-y");
+        }
+        const timeline = openingStage.getAnimations?.()[0];
+        if (!timeline) { finishOpening(); return; }
+        // On a cold connection, keep the wrapped box in view while the art arrives.
+        if (isGift && !prepareGiftImage().complete && giftImage.decode) {
+            const tracks = openingStage.getAnimations({ subtree: true });
+            const wrappedAt = timeline.effect.getTiming().duration * .26;
+            for (const track of tracks) { track.pause(); track.currentTime = wrappedAt; }
+            const resume = () => {
+                if (pendingReveal === reveal && opening.open) tracks.forEach((track) => track.play());
+            };
+            const timeout = window.setTimeout(resume, 1500);
+            const ready = () => { window.clearTimeout(timeout); resume(); };
+            giftImage.decode().then(ready, ready);
+        }
+        const complete = () => { if (pendingReveal === reveal) finishOpening(); };
+        timeline.finished.then(complete, complete);
+    }
+    $("[data-opening-skip]").addEventListener("click", finishOpening);
+    $("[data-opening-close]").addEventListener("click", () => { pendingReveal = null; opening.close(); });
+    opening.addEventListener("cancel", () => { pendingReveal = null; });
+    function revealGift(index, withOpening = true) {
         const chapter = content.chapters[index];
         if (!released(index)) {
             speak([["thinking", `${giftOpeningMessage(chapter)} La pista ya puede acompañarte mientras llega ese momento. ♡`]]);
@@ -124,34 +191,48 @@
             speak([["wink", chapter.id === "forest" ? "Antes de abrir este regalo, hay un árbol que tenemos que encontrar. Solo una elección al día, ¿recuerdas?" : "Primero hay un pequeño secreto que quiero contarte. Ven a hablar conmigo. ♡"]]);
             return;
         }
-        state.claimed[index] = true; save(); renderShelf(); renderActions();
+        if (chapter.id === "apartment" && withOpening && motionEnabled) {
+            playOpening("gift", () => revealGift(index, false));
+            return;
+        }
+        state.claimed[index] = true; save(); renderShelf(); renderChapters(); renderActions();
         const art = $("[data-gift-art]"); giftPosition(art, index); art.setAttribute("aria-label", chapter.gift);
         $("#advent-gift-title").textContent = chapter.gift;
+        giftDialog.toggleAttribute("data-final-gift", chapter.id === "apartment");
         giftDialog.showModal();
     }
     $("[data-gift-close]").addEventListener("click", () => giftDialog.close());
     $("[data-gift-done]").addEventListener("click", () => giftDialog.close());
     function renderShelf() {
-        const shelf = $("[data-advent-shelf]"); shelf.replaceChildren();
+        const shelf = $("[data-advent-shelf]");
         content.chapters.forEach((chapter, index) => {
             const claimed = state.claimed[index] && released(index);
-            const button = document.createElement("button"); button.type = "button"; button.className = "advent-shelf-item";
+            let button = shelf.children[index];
+            if (!button) {
+                button = document.createElement("button"); button.type = "button"; button.className = "advent-shelf-item";
+                button.addEventListener("click", () => revealGift(index)); shelf.append(button);
+            }
             const art = document.createElement("div"); art.setAttribute("aria-hidden", "true");
             art.className = claimed ? "advent-gift-art" : "advent-closed-gift";
             if (claimed) giftPosition(art, index); else art.textContent = String(chapter.day).padStart(2, "0");
             const title = document.createElement("strong"); title.textContent = claimed ? chapter.gift : `${chapter.day} de diciembre`;
             const status = document.createElement("small"); status.textContent = claimed ? "Ya es parte de nuestra Navidad" : released(index) && state.clues[index] ? "Tu regalo ya te está esperando" : "Un pequeño secreto";
-            button.append(art, title, status); button.addEventListener("click", () => revealGift(index)); shelf.append(button);
+            button.replaceChildren(art, title, status);
         });
         const count = `${state.claimed.filter((value, i) => value && released(i)).length} de 4`;
         $("[data-collection-count]").textContent = count;
         $("[data-shelf-count]").textContent = count;
     }
-    function showStocking() {
+    function showStocking(withOpening = true) {
         if (dayKey() < dateFor(25)) { speak([["tender", "Esta bota guarda algo para el 25 de diciembre. Hasta entonces, su carta se queda calentita junto a la chimenea. ♡"]]); return; }
+        if (withOpening && motionEnabled) {
+            playOpening("letter", () => showStocking(false));
+            return;
+        }
         const reader = $("[data-advent-letter-copy]");
         const template = reader.querySelector("template");
         if (template) template.replaceWith(template.content);
+        if (cityImage.currentSrc) reader.style.setProperty("--stamp-city", `url("${cityImage.currentSrc}")`);
         letterDialog.showModal();
         reader.scrollTop = 0;
     }
@@ -205,17 +286,21 @@
         if (action === "gift") revealGift(state.chapter);
         if (action === "stocking") showStocking();
     }
-    function makeAction(label, action, primary = false) {
-        const button = document.createElement("button"); button.type = "button"; button.className = `advent-action${primary ? " primary" : ""}`;
-        button.textContent = label; button.addEventListener("click", () => handleAction(action)); return button;
-    }
+    const actions = Object.fromEntries(Array.from(root.querySelectorAll("[data-scene-action]"), (button) => {
+        const action = button.dataset.sceneAction;
+        button.addEventListener("click", () => handleAction(action));
+        return [action, button];
+    }));
     function renderActions() {
         const chapter = content.chapters[state.chapter];
-        const actions = $("[data-advent-actions]"); actions.replaceChildren();
-        actions.append(makeAction(chapter.id === "window" ? "Las galletas de la ventana" : "Hablar con el duende", chapter.id === "window" ? "cookie" : "elf"));
-        if (chapter.id === "forest") actions.append(makeAction(state.treeSolved ? "Ver nuestro árbol" : "Escoger un árbol", "tree", true));
-        if (chapter.id === "apartment") actions.append(makeAction("La bota de la chimenea", "stocking"));
-        if (state.clues[state.chapter] && released(state.chapter)) actions.append(makeAction(state.claimed[state.chapter] ? "Volver a ver mi regalo" : "Descubrir mi regalo", "gift", true));
+        actions.elf.hidden = chapter.id === "window";
+        actions.cookie.hidden = chapter.id !== "window";
+        actions.tree.hidden = chapter.id !== "forest";
+        actions.tree.textContent = state.treeSolved ? "Ver nuestro árbol" : "Escoger un árbol";
+        actions.stocking.hidden = chapter.id !== "apartment";
+        actions.gift.hidden = !state.clues[state.chapter] || !released(state.chapter);
+        actions.gift.textContent = state.claimed[state.chapter] ? "Volver a ver mi regalo" : "Descubrir mi regalo";
+        if (chapter.id === "apartment" && !actions.gift.hidden) prepareGiftImage();
         if (chapter.id === "forest" && !state.treeSolved && Number.isInteger(state.attempts[dayKey()])) notice("Ya hiciste tu elección de hoy. Mañana tendrás una nueva oportunidad. ♡");
         else if (!released(state.chapter)) notice(`Puedes seguir la pista desde ahora. ${giftOpeningMessage(content.chapters[state.chapter])}`);
         else notice("Toca al duende y explora los pequeños detalles. Esta Navidad está hecha para ti. ♡");
@@ -237,7 +322,8 @@
         scene.dataset.scene = chapter.id; scene.setAttribute("aria-label", chapter.name);
         const sceneImage = $("[data-scene-image]");
         const images = { rooftop: "rooftop-full.webp", window: "window-full.webp", forest: "tree-field.webp", apartment: "apartment-full.webp" };
-        sceneImage.src = `assets/advent/${images[chapter.id]}`;
+        const source = `assets/advent/${images[chapter.id]}`;
+        if (sceneImage.getAttribute("src") !== source) sceneImage.src = source;
         $("[data-location-date]").textContent = `Regalo del ${chapter.day} de diciembre`;
         $("[data-location-title]").textContent = chapter.name; $("[data-location-copy]").textContent = chapter.description;
         const hotspots = $("[data-advent-hotspots]"); hotspots.replaceChildren();
@@ -262,27 +348,32 @@
             speak([["thinking", `Todavía estoy preparando este rincón. Ven a buscarme aquí a partir del ${chapter.clueDay} de diciembre. ♡`]]);
             return;
         }
-        state.chapter = index; save(); renderChapters(); renderScene();
+        state.chapter = index; save(); renderScene();
         if (!locationDialog.open) locationDialog.showModal();
         root.dispatchEvent(new Event("advent:scene"));
         if (chapter.id === "forest") talk();
     }
     function renderChapters() {
-        const places = $("[data-advent-chapters]"); places.replaceChildren();
+        const places = $("[data-advent-chapters]");
         content.chapters.forEach((chapter, index) => {
             const place = mapPlaces[chapter.id];
-            const button = document.createElement("button"); button.type = "button"; button.className = "advent-map-place"; button.dataset.chapter = chapter.id;
+            let button = places.children[index];
+            if (!button) {
+                button = document.createElement("button"); button.type = "button"; button.className = "advent-map-place"; button.dataset.chapter = chapter.id;
+                button.setAttribute("aria-haspopup", "dialog");
+                const [left, top, width, height] = place.bounds;
+                Object.assign(button.style, { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` });
+                const tag = document.createElement("span"); tag.className = "advent-map-tag"; tag.setAttribute("aria-hidden", "true");
+                const date = document.createElement("strong"); date.textContent = String(chapter.day).padStart(2, "0");
+                const name = document.createElement("span"); name.textContent = place.name; tag.append(date, name); button.append(tag);
+                button.addEventListener("click", () => openChapter(index)); places.append(button);
+            }
             const unlocked = available(chapter);
             button.dataset.locked = String(!unlocked);
-            button.setAttribute("aria-haspopup", "dialog");
             button.setAttribute("aria-label", `${place.name}. Regalo del ${chapter.day} de diciembre. ${unlocked ? "Entrar" : `Disponible desde el ${chapter.clueDay} de diciembre`}`);
-            if (unlocked) button.classList.add(state.claimed[index] && released(index) ? "is-claimed" : "is-ready");
-            const [left, top, width, height] = place.bounds;
-            Object.assign(button.style, { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` });
-            const tag = document.createElement("span"); tag.className = "advent-map-tag"; tag.setAttribute("aria-hidden", "true");
-            const date = document.createElement("strong"); date.textContent = String(chapter.day).padStart(2, "0");
-            const name = document.createElement("span"); name.textContent = place.name; tag.append(date, name); button.append(tag);
-            button.addEventListener("click", () => openChapter(index)); places.append(button);
+            const claimed = unlocked && state.claimed[index] && released(index);
+            button.classList.toggle("is-claimed", claimed);
+            button.classList.toggle("is-ready", unlocked && !claimed);
         });
     }
     $("[data-location-close]").addEventListener("click", () => locationDialog.close());
@@ -290,7 +381,9 @@
     $("[data-map-zoom]").addEventListener("click", () => {
         const viewport = $("[data-map-viewport]");
         const zoom = viewport.dataset.zoom !== "on";
-        viewport.style.setProperty("--map-zoom-width", `${Math.min(1536, Math.max(1000, viewport.clientWidth * 1.35))}px`);
+        const width = `${Math.min(1536, Math.max(1000, viewport.clientWidth * 1.35))}px`;
+        viewport.style.setProperty("--map-zoom-width", width);
+        cityImage.sizes = zoom ? width : citySizes;
         viewport.dataset.zoom = zoom ? "on" : "off";
         $("[data-map-zoom]").textContent = zoom ? "Ver ciudad completa" : "Acercar ciudad";
     });
@@ -298,7 +391,11 @@
         root.hidden = false;
         document.body.classList.add("advent-season-active");
         if (!available(content.chapters[state.chapter])) state.chapter = 0;
-        renderChapters(); renderScene(); renderShelf();
+        renderChapters(); renderShelf();
+        if (locationDialog.open) {
+            if ($("[data-advent-scene]").dataset.scene === content.chapters[state.chapter].id) renderActions();
+            else renderScene();
+        }
         root.dispatchEvent(new Event("advent:render"));
     }
     let weatherIndex = 0;
@@ -312,6 +409,7 @@
         motionEnabled = enabled; root.dataset.motion = enabled ? "on" : "off";
         $("[data-advent-motion]").setAttribute("aria-pressed", String(enabled)); $("[data-advent-motion]").textContent = enabled ? "Pausar movimiento" : "Activar movimiento";
         if (!enabled && typeTimer) finishTyping();
+        if (!enabled && opening.open) finishOpening();
         root.dispatchEvent(new Event("advent:motion"));
     }
     $("[data-advent-motion]").addEventListener("click", () => setMotion(!motionEnabled));

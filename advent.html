@@ -4,11 +4,14 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Nuestra pequeña Navidad: una ciudad de secretos, un duende y cuatro sorpresas para May."><meta name="theme-color" content="#102e28">
     <title>Nuestra pequeña Navidad · Para May</title>
-    <link rel="icon" href="logo.jpg" type="image/jpeg">
+    <link rel="preload" as="image" fetchpriority="high"
+        imagesrcset="assets/advent/city-preview.webp 960w, assets/advent/city-map.webp 1536w"
+        imagesizes="(max-width: 700px) calc(100vw - 26px), (max-width: 1368px) calc(100vw - 50px), 1318px">
+    <link rel="icon" href="assets/site-icon-64.png" type="image/png" sizes="64x64">
     <link rel="stylesheet" href="styles.css?v=20260804-1"><link rel="stylesheet" href="cosmic.css?v=20260804-3"><link rel="stylesheet" href="christmas.css?v=20261116-1">
-    <link rel="stylesheet" href="advent.css?v=20261223-1"><link rel="stylesheet" href="advent-map.css?v=20261125-4">
+    <link rel="stylesheet" href="advent.css?v=20261225-1"><link rel="stylesheet" href="advent-map.css?v=20261125-4">
     <script src="christmas-playlist.js?v=20261125-1" defer></script><script src="christmas.js?v=20261125-4" defer></script>
-    <script src="advent-content.js?v=20261223-1" defer></script><script src="advent.js?v=20261223-1" defer></script><script src="advent-motion.js?v=20261125-3" defer></script><script src="advent-entry.js?v=20261125-3" defer></script>
+    <script src="advent-content.js?v=20261223-1" defer></script><script src="advent.js?v=20261225-1" defer></script><script src="advent-motion.js?v=20261225-1" defer></script><script src="advent-entry.js?v=20261125-3" defer></script>
 </head>
 <body class="entry-pending advent-document">
     <a class="skip-link" href="#calendario">Saltar a la ciudad</a>
@@ -24,7 +27,11 @@
                 <div class="advent-map-tools"><button type="button" data-map-zoom>Acercar ciudad</button><span>Azotea · Granero · Ventana · En casa</span></div>
                 <div class="advent-city-viewport" data-map-viewport>
                     <div class="advent-city-map" data-advent-map>
-                        <img class="advent-city-image" src="assets/advent/city-map.webp" width="1536" height="1024" alt="Ciudad nocturna ilustrada: un duende en la azotea, una ventana con galletas, un granero entre árboles y la puerta de un edificio.">
+                        <img class="advent-city-image" src="assets/advent/city-map.webp"
+                            srcset="assets/advent/city-preview.webp 960w, assets/advent/city-map.webp 1536w"
+                            sizes="(max-width: 700px) calc(100vw - 26px), (max-width: 1368px) calc(100vw - 50px), 1318px"
+                            fetchpriority="high" decoding="async" width="1536" height="1024"
+                            alt="Ciudad nocturna ilustrada: un duende en la azotea, una ventana con galletas, un granero entre árboles y la puerta de un edificio.">
                         <canvas class="advent-snow-canvas" data-map-snow aria-hidden="true"></canvas>
                         <div class="advent-map-lights" aria-hidden="true"><i style="left:12%;top:61%"></i><i style="left:34%;top:66%"></i><i style="left:61%;top:60%"></i><i style="left:84%;top:51%"></i></div>
                         <div class="advent-map-places" data-advent-chapters aria-label="Lugares de nuestra Navidad"></div>
@@ -34,14 +41,24 @@
                     <div class="advent-location-toolbar"><button type="button" data-location-close>Volver a la ciudad</button><div><small data-location-date></small><h2 id="advent-location-title" data-location-title>Las azoteas</h2></div></div>
                     <div class="advent-scene-shell">
                         <div class="advent-scene" data-advent-scene data-scene="rooftop" data-weather="quiet" role="group" aria-label="Las azoteas">
-                            <div class="advent-scenery"><img data-scene-image loading="lazy" src="assets/advent/rooftop-full.webp" width="1536" height="1024" alt="" decoding="async"></div>
+                            <div class="advent-scenery"><img data-scene-image width="1536" height="1024" alt="" decoding="async"></div>
                             <canvas class="advent-snow-canvas" data-scene-snow aria-hidden="true"></canvas>
                             <div class="advent-scene-lights" data-scene-lights aria-hidden="true"></div>
                             <div class="advent-fire" aria-hidden="true"><svg class="advent-flame-art" viewBox="0 0 200 220"><g fill="#6d3d27" stroke="#3a251b" stroke-width="3"><path d="m26 201 140-17 5 16-140 17Z"/><path d="m35 182 138 22-3 15-139-22Z"/></g><path class="flame-layer flame-outer" d="M32 201C5 171 34 146 38 117c16 10 17 26 24 31C44 102 100 85 102 18c44 34 46 68 42 97 16-8 21-22 24-39 32 41 48 91 8 125Z" fill="#df742f" stroke="#a84b24" stroke-width="3"/><path class="flame-layer flame-middle" d="M52 202c-21-29 13-49 20-81 8 17 16 26 22 27-7-38 27-49 25-81 29 34 17 56 23 74 14-10 19-23 22-36 25 42 23 72-3 97Z" fill="#f7ad3e"/><path class="flame-layer flame-inner" d="M80 202c-13-21 9-32 14-54 8 9 10 16 11 22 7-27 22-27 22-53 24 35 26 65 5 85Z" fill="#ffdb82"/></svg></div>
                             <div class="advent-hotspots" data-advent-hotspots></div>
                         </div>
                     </div>
-                    <div class="advent-location-body"><p class="advent-place-description" data-location-copy></p><div class="advent-actions" data-advent-actions></div><p class="advent-notice" data-advent-notice role="status"></p></div>
+                    <div class="advent-location-body">
+                        <p class="advent-place-description" data-location-copy></p>
+                        <div class="advent-actions" data-advent-actions>
+                            <button class="advent-action" type="button" data-scene-action="elf">Hablar con el duende</button>
+                            <button class="advent-action" type="button" data-scene-action="cookie" hidden>Las galletas de la ventana</button>
+                            <button class="advent-action primary" type="button" data-scene-action="tree" hidden>Escoger un árbol</button>
+                            <button class="advent-action" type="button" data-scene-action="stocking" hidden>La bota de la chimenea</button>
+                            <button class="advent-action primary" type="button" data-scene-action="gift" hidden>Descubrir mi regalo</button>
+                        </div>
+                        <p class="advent-notice" data-advent-notice role="status"></p>
+                    </div>
                 </dialog>
                 <details class="advent-memory-drawer"><summary>Mis regalos descubiertos <span data-shelf-count>0 de 4</span></summary><section class="advent-collection" aria-labelledby="advent-collection-title">
                     <div class="advent-collection-heading"><div><p class="eyebrow">Pequeñas cosas, grandes sonrisas</p><h2 id="advent-collection-title">Cosas descubiertas</h2></div><span data-collection-count>0 de 4</span></div>
@@ -60,6 +77,25 @@
                     <div class="advent-tree-tools"><span>Desliza por el campo para explorar.</span><button type="button" data-tree-zoom>Ver campo completo</button></div>
                     <div class="advent-tree-viewport" data-tree-viewport><div class="advent-tree-field" data-tree-field role="group" aria-label="Campo con 36 árboles de distintos diseños"><div class="advent-tree-snow" aria-hidden="true"></div></div></div>
                     <div class="advent-tree-choice" data-tree-choice hidden><span data-tree-choice-text></span><button class="button button-primary" type="button" data-tree-confirm>Elegir este árbol</button></div>
+                </dialog>
+                <dialog class="advent-opening" data-opening aria-labelledby="advent-opening-title">
+                    <button class="advent-dialog-close" type="button" data-opening-close aria-label="Cerrar">×</button>
+                    <h2 id="advent-opening-title"></h2>
+                    <div class="opening-stage" data-opening-stage aria-hidden="true">
+                        <div class="opening-stars"><i></i><i></i><i></i><i></i><i></i></div>
+                        <div class="opening-parcel">
+                            <div class="advent-gift-art opening-keepsake"></div>
+                            <div class="opening-box"></div>
+                            <div class="opening-lid"><i></i></div>
+                        </div>
+                        <div class="opening-envelope">
+                            <div class="opening-flap"></div>
+                            <div class="opening-page"><span>Querida ratis,</span></div>
+                            <div class="opening-pocket"></div>
+                            <div class="opening-seal">♡</div>
+                        </div>
+                    </div>
+                    <button class="opening-skip" type="button" data-opening-skip autofocus></button>
                 </dialog>
                 <dialog class="advent-gift-dialog" data-gift-dialog aria-labelledby="advent-gift-title">
                     <button class="advent-dialog-close" type="button" data-gift-close aria-label="Cerrar regalo">×</button>

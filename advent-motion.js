@@ -9,15 +9,16 @@
     const surfaces = [
         { canvas: root.querySelector("[data-map-snow]"), map: true },
         { canvas: root.querySelector("[data-scene-snow]"), map: false }
-    ].map((surface) => ({ ...surface, context: surface.canvas.getContext("2d"), width: 0, height: 0, particles: [] }));
-    function resize(surface) {
-        const box = surface.canvas.getBoundingClientRect();
+    ].map((surface) => ({ ...surface, context: null, width: 0, height: 0, inView: true, particles: [] }));
+    function resize(surface, box) {
         if (box.width < 1 || box.height < 1) return;
         const width = Math.round(box.width), height = Math.round(box.height);
-        if (width === surface.width && height === surface.height) return;
-        surface.width = width; surface.height = height;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (width === surface.width && height === surface.height && dpr === surface.dpr) return;
+        surface.width = width; surface.height = height; surface.dpr = dpr;
         surface.canvas.width = Math.ceil(width * dpr); surface.canvas.height = Math.ceil(height * dpr);
+        surface.context = surface.canvas.getContext("2d");
+        if (!surface.context) return;
         surface.context.setTransform(dpr, 0, 0, dpr, 0, 0);
         const count = Math.max(52, Math.min(158, Math.round(width * height / 5800)));
         surface.particles = Array.from({ length: count }, (_, index) => {
@@ -27,8 +28,18 @@
                 opacity: near ? .8 : far ? .34 : .62, phase: random() * Math.PI * 2 };
         });
     }
-    const observer = new ResizeObserver(() => { surfaces.forEach(resize); start(); });
-    surfaces.forEach((surface) => observer.observe(surface.canvas));
+    const observer = new ResizeObserver((entries) => {
+        for (const entry of entries) resize(surfaces.find((surface) => surface.canvas === entry.target), entry.contentRect);
+        start();
+    });
+    const viewport = window.IntersectionObserver && new IntersectionObserver((entries) => {
+        for (const entry of entries) surfaces.find((surface) => surface.canvas === entry.target).inView = entry.isIntersecting;
+        start();
+    });
+    for (const surface of surfaces) {
+        observer.observe(surface.canvas);
+        if (viewport) viewport.observe(surface.canvas);
+    }
     function clipExterior(context, width, height, profile) {
         if (profile === "window") {
             context.beginPath(); context.rect(0, 0, width, height);
@@ -56,9 +67,7 @@
         context.globalAlpha = 1;
     }
     function draw(surface, delta, seconds) {
-        resize(surface);
         const { context, width, height } = surface;
-        if (!width || !height) return;
         context.clearRect(0, 0, width, height);
         const profile = surface.map ? "city" : scene.dataset.scene;
         const weather = root.dataset.weather || "quiet";
@@ -78,20 +87,20 @@
         context.restore(); context.globalAlpha = 1;
         if (profile === "window") drawSteam(context, width, height, seconds);
     }
-    let animation = 0, lastTime = 0, frames = 0;
-    function active() { return !root.hidden && !document.hidden && root.dataset.motion === "on" && document.body.classList.contains("site-entered"); }
+    let animation = 0, lastTime = 0, visibleSurface;
     function frame(time) {
-        animation = 0;
-        if (!active()) return;
         const delta = lastTime ? Math.min((time - lastTime) / 1000, .05) : 1 / 60;
         lastTime = time;
-        for (const surface of surfaces) if (surface.map || locationDialog.open) draw(surface, delta, time / 1000);
-        frames++;
-        if (frames % 12 === 0) root.dataset.snowFrames = String(frames);
+        draw(visibleSurface, delta, time / 1000);
         animation = window.requestAnimationFrame(frame);
     }
     function start() {
-        if (!active()) { if (animation) window.cancelAnimationFrame(animation); animation = 0; lastTime = 0; return; }
+        visibleSurface = locationDialog.open ? surfaces[1] : surfaces[0];
+        if (root.hidden || document.hidden || root.dataset.motion !== "on" || !document.body.classList.contains("site-entered")
+            || !visibleSurface.inView || !visibleSurface.context) {
+            if (animation) window.cancelAnimationFrame(animation);
+            animation = 0; lastTime = 0; return;
+        }
         if (!animation) { lastTime = 0; animation = window.requestAnimationFrame(frame); }
     }
     ["advent:motion", "advent:scene", "advent:render"].forEach((event) => root.addEventListener(event, start));
@@ -99,5 +108,5 @@
     document.addEventListener("visibilitychange", start);
     window.addEventListener("pageshow", start);
     window.addEventListener("pagehide", () => { if (animation) cancelAnimationFrame(animation); animation = 0; lastTime = 0; });
-    surfaces.forEach(resize); start();
+    start();
 })();

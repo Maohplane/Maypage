@@ -355,16 +355,18 @@
     let gameOver = false;
     let gameMode = readStorage("maypage-game-mode", "stars") === "cupcakes" ? "cupcakes" : "stars";
     let soundEnabled = readStorage("maypage-game-sound", "true") !== "false";
-    const moveSound = new Audio("assets/sounds/move-pop.mp3");
-    const mergeSound = new Audio("assets/sounds/merge-leaf.mp3");
+    const moveSound = new Audio();
+    const mergeSound = new Audio();
     let pointerStart = null;
     let previousUnlockedClues = 0;
     let cupcakeLegendRendered = false;
     let lastClueSignature = "";
 
-    moveSound.preload = "auto";
+    moveSound.preload = "none";
+    moveSound.src = "assets/sounds/move-pop.mp3";
     moveSound.volume = 0.06;
-    mergeSound.preload = "auto";
+    mergeSound.preload = "none";
+    mergeSound.src = "assets/sounds/merge-leaf.mp3";
     mergeSound.volume = 0.1;
 
     function isPowerOfTwo(value) {
@@ -642,6 +644,7 @@
                 if (gameMode === "cupcakes") {
                     const image = document.createElement("img");
                     tile.classList.add("is-cupcake");
+                    image.loading = "lazy";
                     image.src = `assets/cupcakes/${cupcakeAssetValue}.jpg`;
                     image.alt = "";
                     image.decoding = "async";

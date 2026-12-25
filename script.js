@@ -21,6 +21,7 @@
     function pauseAllAudio(exceptId = "") {
         document.querySelectorAll("audio").forEach((audio) => {
             if (audio.id === exceptId || audio.hasAttribute("data-seasonal-audio")) return;
+            if (audio.paused && audio.currentTime === 0) return;
             audio.pause();
             audio.currentTime = 0;
         });
